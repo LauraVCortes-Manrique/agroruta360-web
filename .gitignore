@@ -1,0 +1,15 @@
+# Maven
+target/
+
+# IDE
+.idea/
+.vscode/
+nbproject/private/
+*.iml
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Credenciales locales: nunca se versionan
+src/main/resources/db-local.properties
