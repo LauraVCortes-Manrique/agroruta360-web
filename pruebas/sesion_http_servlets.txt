@@ -1,0 +1,132 @@
+### 1. Consultar la lista de pedidos (GET)
+> GET /pedidos
+< HTTP 200
+VISTA /WEB-INF/vistas/pedidos/lista.jsp
+  valorTotal = 4790000
+  textoBuscado = 
+  pedidos = 2 elementos [Pedido{codigo='PED-2026-0002', estado=PENDIENTE, cantidadKg=400.00, valorTotal=840000}, Pedido{codigo='PED-2026-0001', estado=ASIGNADO, cantidadKg=250.00, valorTotal=3950000}]
+  estados = 5 elementos
+
+### 2. Formulario de búsqueda con método GET: texto «café» y estado Asignado
+> GET /pedidos?texto=caf%C3%A9&estado=ASIGNADO
+< HTTP 200
+VISTA /WEB-INF/vistas/pedidos/lista.jsp
+  estadoBuscado = ASIGNADO
+  valorTotal = 3950000
+  textoBuscado = café
+  pedidos = 1 elementos [Pedido{codigo='PED-2026-0001', estado=ASIGNADO, cantidadKg=250.00, valorTotal=3950000}]
+  estados = 5 elementos
+
+### 3. Abrir el formulario de nuevo pedido (GET)
+> GET /pedidos?accion=nuevo
+< HTTP 200
+VISTA /WEB-INF/vistas/pedidos/formulario.jsp
+  productores = 2 elementos
+  compradores = 2 elementos
+  pedido = Pedido{codigo='null', estado=PENDIENTE, cantidadKg=null, valorTotal=0}
+  productos = 4 elementos
+  errores = 0 elementos []
+  fechaMinima = 2026-12-14
+
+### 4. Enviar el formulario con datos inválidos (POST): no se guarda y vuelve al formulario con errores
+> POST /pedidos
+> cuerpo: accion=guardar&idProductor=&idComprador=3&idProducto=3&cantidadKg=abc&precioKg=-5&municipioOrigen=Chinchiná&municipioDestino=Manizales&fechaRecogida=2026-01-01
+< HTTP 422
+VISTA /WEB-INF/vistas/pedidos/formulario.jsp
+  productores = 2 elementos
+  compradores = 2 elementos
+  pedido = Pedido{codigo='null', estado=PENDIENTE, cantidadKg=null, valorTotal=0}
+  productos = 4 elementos
+  errores = 2 elementos [El productor es obligatorio., La cantidad debe ser un número, por ejemplo 250 o 1500.50.]
+  fechaMinima = 2026-12-14
+
+### 5. Registrar un pedido válido (POST · inserción) y redirigir
+> POST /pedidos
+> cuerpo: accion=guardar&idProductor=1&idComprador=3&idProducto=3&cantidadKg=250,5&precioKg=16200&municipioOrigen=Chinchiná&municipioDestino=Manizales&fechaRecogida=2026-12-20
+< HTTP 302  Location: /agroruta360-web/pedidos?accion=ver&id=3
+
+### 6. Seguir la redirección: detalle del pedido nuevo con el mensaje de la sesión
+> GET /pedidos?accion=ver&id=3
+< HTTP 200
+VISTA /WEB-INF/vistas/pedidos/detalle.jsp
+  estadosPermitidos = 2 elementos [ASIGNADO, CANCELADO]
+  pedido = Pedido{codigo='PED-2026-0003', estado=PENDIENTE, cantidadKg=250.50, valorTotal=4058100}
+  [sesión] mensajeExito = Pedido PED-2026-0003 registrado correctamente.
+
+### 7. Abrir el formulario de edición del pedido 2 (GET)
+> GET /pedidos?accion=editar&id=2
+< HTTP 200
+VISTA /WEB-INF/vistas/pedidos/formulario.jsp
+  productores = 2 elementos
+  compradores = 2 elementos
+  pedido = Pedido{codigo='PED-2026-0002', estado=PENDIENTE, cantidadKg=400.00, valorTotal=840000}
+  productos = 4 elementos
+  errores = 0 elementos []
+  fechaMinima = 2026-12-14
+
+### 8. Guardar la edición (POST · actualización)
+> POST /pedidos
+> cuerpo: accion=guardar&idPedido=2&idProductor=2&idComprador=4&idProducto=2&cantidadKg=450&precioKg=2150&municipioOrigen=Palestina&municipioDestino=Villamaría&fechaRecogida=2026-12-18
+< HTTP 302  Location: /agroruta360-web/pedidos?accion=ver&id=2
+
+### 9. Detalle del pedido 2 actualizado
+> GET /pedidos?accion=ver&id=2
+< HTTP 200
+VISTA /WEB-INF/vistas/pedidos/detalle.jsp
+  estadosPermitidos = 2 elementos [ASIGNADO, CANCELADO]
+  pedido = Pedido{codigo='PED-2026-0002', estado=PENDIENTE, cantidadKg=450.00, valorTotal=967500}
+  [sesión] mensajeExito = Pedido PED-2026-0002 actualizado correctamente.
+
+### 10. Cambiar el estado del pedido 3 a Asignado (POST · actualización)
+> POST /pedidos
+> cuerpo: accion=estado&id=3&nuevoEstado=ASIGNADO
+< HTTP 302  Location: /agroruta360-web/pedidos?accion=ver&id=3
+
+### 11. Detalle del pedido 3 con su nuevo estado
+> GET /pedidos?accion=ver&id=3
+< HTTP 200
+VISTA /WEB-INF/vistas/pedidos/detalle.jsp
+  estadosPermitidos = 2 elementos [EN_RUTA, CANCELADO]
+  pedido = Pedido{codigo='PED-2026-0003', estado=ASIGNADO, cantidadKg=250.50, valorTotal=4058100}
+  [sesión] mensajeExito = El pedido PED-2026-0003 ahora está asignado.
+
+### 12. Intentar pasar el pedido 1 de Asignado a Entregado (regla de negocio)
+> POST /pedidos
+> cuerpo: accion=estado&id=1&nuevoEstado=ENTREGADO
+< HTTP 302  Location: /agroruta360-web/pedidos?accion=ver&id=1
+
+### 13. Mensaje de la regla rechazada
+> GET /pedidos?accion=ver&id=1
+< HTTP 200
+VISTA /WEB-INF/vistas/pedidos/detalle.jsp
+  estadosPermitidos = 2 elementos [EN_RUTA, CANCELADO]
+  pedido = Pedido{codigo='PED-2026-0001', estado=ASIGNADO, cantidadKg=250.00, valorTotal=3950000}
+  [sesión] mensajeExito = El pedido PED-2026-0001 no puede pasar de Asignado a Entregado.
+
+### 14. Eliminar el pedido 2, que está pendiente (POST · eliminación)
+> POST /pedidos
+> cuerpo: accion=eliminar&id=2
+< HTTP 302  Location: /agroruta360-web/pedidos
+
+### 15. Lista final con el mensaje de eliminación
+> GET /pedidos
+< HTTP 200
+VISTA /WEB-INF/vistas/pedidos/lista.jsp
+  valorTotal = 8008100
+  textoBuscado = 
+  pedidos = 2 elementos [Pedido{codigo='PED-2026-0003', estado=ASIGNADO, cantidadKg=250.50, valorTotal=4058100}, Pedido{codigo='PED-2026-0001', estado=ASIGNADO, cantidadKg=250.00, valorTotal=3950000}]
+  estados = 5 elementos
+  [sesión] mensajeExito = Pedido PED-2026-0002 eliminado.
+
+### 16. Pedido inexistente: error 404
+> GET /pedidos?accion=ver&id=99
+< HTTP 404
+
+### 17. Identificador no numérico: error 400
+> GET /pedidos?accion=ver&id=abc
+< HTTP 400
+
+### 18. Acción POST no reconocida: error 400
+> POST /pedidos
+> cuerpo: accion=desconocida
+< HTTP 400
