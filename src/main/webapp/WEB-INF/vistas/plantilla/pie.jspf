@@ -1,0 +1,8 @@
+<%-- Fragmento de cierre incluido con la directiva include --%>
+</main>
+<footer class="pie">
+    <span>AgroRuta360 · AgroRuta Eje Cafetero S.A.S.</span>
+    <span>Módulo de pedidos · GA7-220501096-AA2-EV02 · Laura Valentina Cortés Manrique</span>
+</footer>
+</body>
+</html>

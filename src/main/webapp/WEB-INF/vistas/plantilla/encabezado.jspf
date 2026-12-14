@@ -1,0 +1,26 @@
+<%-- Fragmento incluido con la directiva include en todas las páginas --%>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${empty tituloPagina ? 'AgroRuta360' : tituloPagina} · AgroRuta360</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/agroruta.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="barra">
+    <a class="marca" href="${pageContext.request.contextPath}/">
+        <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="30" height="30"><circle cx="16" cy="16" r="15" fill="#F4EEE1"/>
+            <path d="M5 22c5-9 10-11 22-12M5 26c7-6 13-8 22-8" fill="none" stroke="#1F5E3B" stroke-width="2.4"
+                  stroke-linecap="round"/><circle cx="23" cy="10" r="3" fill="#A8322A"/></svg>
+        </span>
+        AgroRuta<b>360</b>
+    </a>
+    <nav aria-label="Principal">
+        <a href="${pageContext.request.contextPath}/pedidos">Pedidos</a>
+        <a href="${pageContext.request.contextPath}/pedidos?accion=nuevo" class="boton boton-claro">+ Nuevo pedido</a>
+    </nav>
+</header>
+<main id="contenido" class="contenedor">
